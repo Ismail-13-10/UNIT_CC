@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Unit & Currency Converter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: palegoldenrod;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .converter {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      width: 350px;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    select, input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 15px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .result {
+      margin-top: 15px;
+      font-weight: bold;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="converter">
+    <h2>Unit & Currency Converter</h2>
+    
+    <!-- Input value -->
+    <input type="number" id="inputValue" placeholder="Enter value">
+    
+    <!-- Conversion type -->
+    <select id="conversionType">
+      <option value="length">Length (Meters ↔ Feet)</option>
+      <option value="weight">Weight (Kg ↔ Pounds)</option>
+      <option value="temperature">Temperature (C ↔ F)</option>
+      <option value="currency">Currency (INR ↔ USD)</option>
+    </select>
+    
+    <!-- Direction -->
+    <select id="direction">
+      <option value="forward">Forward</option>
+      <option value="reverse">Reverse</option>
+    </select>
+    
+    <!-- Convert button -->
+    <button onclick="convert()">Convert</button>
+    
+    <!-- Result -->
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    async function convert() {
+      let value = parseFloat(document.getElementById("inputValue").value);
+      let type = document.getElementById("conversionType").value;
+      let direction = document.getElementById("direction").value;
+      let result = "";
+
+      if (isNaN(value)) {
+        result = "Please enter a valid number!";
+      } else {
+        switch(type) {
+          case "length":
+            result = (direction === "forward") 
+              ? `${value} meters = ${(value * 3.28084).toFixed(2)} feet`
+              : `${value} feet = ${(value / 3.28084).toFixed(2)} meters`;
+            break;
+          case "weight":
+            result = (direction === "forward") 
+              ? `${value} kg = ${(value * 2.20462).toFixed(2)} pounds`
+              : `${value} pounds = ${(value / 2.20462).toFixed(2)} kg`;
+            break;
+          case "temperature":
+            result = (direction === "forward") 
+              ? `${value} °C = ${(value * 9/5 + 32).toFixed(2)} °F`
+              : `${value} °F = ${((value - 32) * 5/9).toFixed(2)} °C`;
+            break;
+          case "currency":
+            // Fetch live INR to USD rate
+            let response = await fetch("https://api.exchangerate.host/latest?base=INR&symbols=USD");
+            let data = await response.json();
+            let rate = data.rates.USD;
+            result = (direction === "forward") 
+              ? `${value} INR = ${(value * rate).toFixed(2)} USD`
+              : `${value} USD = ${(value / rate).toFixed(2)} INR`;
+            break;
+        }
+      }
+      document.getElementById("result").innerText = result;
+    }
+  </script>
+</body>
+</html>
